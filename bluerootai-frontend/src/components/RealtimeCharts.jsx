@@ -18,6 +18,7 @@ export default function RealtimeCharts({ pollMs = 2000 }) {
     async function tick() {
       try {
         const s = await getSensors();
+        console.debug('[Sensor API] paylode:', s);
         if (cancelled) return;
         const point = {
           ts: Date.now(),
@@ -26,6 +27,7 @@ export default function RealtimeCharts({ pollMs = 2000 }) {
           turb: s.turb ?? null,
           temp: s.temp ?? null,
         };
+        console.debug('[Sensor] point:', point);
         setHistory(prev => {
           const next = [...prev, point];
           if (next.length > HISTORY_LIMIT) next.shift();
