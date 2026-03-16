@@ -12,14 +12,38 @@ class DS18B20:
         # 1-Wire devices are in /sys/bus/w1/devices/
         # Enable 1-Wire in `sudo raspi-config` -> Interface Options
         base_dir = '/sys/bus/w1/devices/'
-        device_folders = glob.glob(base_dir + '28-*')
-        
-        if not device_folders:
-            # This error will be caught by the main app.py, allowing it to run without a sensor.
-            raise RuntimeError('DS18B20 sensor not found. Check wiring and 1-Wire configuration.')
-        
-        # NOTE: This will only use the first sensor found.
-        self.device_file = device_folders[0] + '/w1_slave'
+
+        # Broaden discovery: pick the first device that exposes a w1_slave
+        # file with a valid temperature line (contains "t="). This supports
+        # standard families (10-, 22-, 28-) and compatible variants.
+        candidates = []
+        for path in glob.glob(os.path.join(base_dir, '*')):
+            name = os.path.basename(path)
+            if name.startswith('w1_bus_master'):
+                continue
+            slave = os.path.join(path, 'w1_slave')
+            if os.path.exists(slave):
+                candidates.append(slave)
+
+        if not candidates:
+            raise RuntimeError('No 1-Wire devices with w1_slave found. Check wiring and 1-Wire config.')
+
+        # Choose the first candidate that reads and contains a temperature token
+        chosen = None
+        for slave in candidates:
+            try:
+                with open(slave, 'r') as f:
+                    content = f.read()
+                if 't=' in content:
+                    chosen = slave
+                    break
+            except IOError:
+                continue
+
+        if not chosen:
+            raise RuntimeError('No readable 1-Wire temperature device found (missing t=).')
+
+        self.device_file = chosen
 
     def read_temp_raw(self):
         """Reads the raw sensor data from the file."""

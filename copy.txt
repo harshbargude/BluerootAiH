@@ -1,0 +1,5 @@
+admin@raspberrypi:~ $ rpicam-still -o ~/Desktop/image.jpg
+[0:11:01.087435858] [4529]  INFO Camera camera_manager.cpp:330 libcamera v0.5.2+99-bfd68f78
+Made X/EGL preview window
+ERROR: *** no cameras available ***
+admin@raspberrypi:~ $ ^C

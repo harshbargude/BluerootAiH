@@ -1,16 +1,53 @@
 gpio:
   pump_pin: 17
   valve_pin: 27
-  relay_active_high: false
+  relay_active_high: true  # Most relay modules (including Navinex) are active LOW
+
+
+pump_settings:
+  max_runtime_minutes: 30    # Maximum continuous runtime
+  cooldown_minutes: 0.01     # Cooldown between pump cycles (15 seconds)
+  flow_sensor_pin: null      # Optional flow sensor GPIO pin
 
 adc:
   bus: 1
   address: 0x48   # Check with: i2cdetect -y 1
-  vref: 3.3
+  vref: 4.096     # ADS1115 with gain=1 supports ±4.096V
+  gain: 1         # PGA gain: 1, 2, 4, 8, 16 (1=±4.096V, 2=±2.048V, etc.)
+  data_rate: 128  # Data rate in SPS: 8, 16, 32, 64, 128, 250, 475, 860
   channels:
-    ph: 0
-    tds: 1
-    turbidity: 2
+    ph: 0          # pH sensor on channel A0
+    tds: 2         # TDS sensor on channel A2
+    turbidity: 1   # Turbidity sensor on channel A1
+  ph_settings:
+    samples: 5     # Number of samples for stable pH reading
+    delay: 0.1     # Delay between samples in seconds
 
 thresholds:
   tds_high: 450
+camera:
+  enabled: true
+  # backend: picamera2 | libcamera | opencv | ip_camera
+  backend: ip_camera
+  # HTTP endpoint that returns a JPEG frame (e.g. IP Webcam / DroidCam)
+  ip_url: "http://10.47.23.193:4747/video"
+  ip_timeout: 2.0   # Seconds to wait for each HTTP frame fetch
+  resolution:
+    width: 1280
+    height: 720
+  framerate: 15
+  rotation: 0   # 0, 90, 180, 270
+  jpeg_quality: 85
+  # For USB webcams with OpenCV, select index (0 is default)
+  device_index: 0
+
+stepper:
+  enabled: true
+  driver: uln2003
+  pins:
+    in1: 5      # BCM pins for ULN2003 IN1..IN4
+    in2: 6
+    in3: 13
+    in4: 19
+  step_delay_s: 0.002   # Lower for faster, higher for more torque
+  steps_per_rev: 4096   # 28BYJ-48 typical full revolution in half-step mode

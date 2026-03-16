@@ -5,3 +5,7 @@ smbus2
 PyYAML
 python-dotenv
 flask-cors
+requests
+numpy
+opencv-python
+google-generativeai
